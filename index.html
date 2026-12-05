@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- The app build loads index.html?app=1: it is landscape-only on every device (Rob, 2026-10-26), so the
-     browser's rotate-to-portrait prompt is switched off and the phone-landscape layouts below take effect. -->
+     browser's rotate-to-landscape prompt (upright phones, Rob 2026-12-02) is switched off. -->
 <script>if(/[?&]app=1(&|$)/.test(location.search))document.documentElement.classList.add('app-shell');</script>
 <title>INFERNUM</title>
 <link href="fonts/fonts.css" rel="stylesheet">
@@ -22,7 +22,6 @@
   ══════════════════════════════════════════════════════════════════ */
 
   /* Structural chrome */
-  --ui-topbar: linear-gradient(to bottom,rgba(6,0,14,.97),rgba(6,0,14,.85));
   --ui-bottomnav: rgba(6,0,14,.97);
   --ui-nav-active: radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.15),transparent 70%);
 
@@ -82,17 +81,6 @@ body{font-family:var(--body);color:var(--text);position:relative}
 /* ── LAYOUT ── */
 #shell{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;overflow:hidden}
 
-/* ── TOP BAR ── */
-#topbar{
-  flex-shrink:0;
-  display:flex;justify-content:space-between;align-items:center;
-  padding:10px 16px 8px;
-  background:var(--ui-topbar,linear-gradient(to bottom,rgba(6,0,14,.97),rgba(6,0,14,.85)));
-  background-size:cover;background-position:center;
-  border-bottom:0.5px solid var(--border);
-  position:relative;z-index:10;
-}
-body.hide-topbar #topbar{ display:none; }
 
 /* ── INFERNUM logo loading screen between pages ── */
 #page-loader{
@@ -183,26 +171,21 @@ body.hide-topbar #topbar{ display:none; }
 }
 .logo-mark span{color:var(--crimson)}
 .logo-sub{font-size:.5rem;letter-spacing:.35em;color:var(--muted);font-family:var(--serif);display:block;margin-top:1px}
-.topbar-right{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:1 1 auto;min-width:0;margin-left:10px}
-.topbar-right > :not(#echoes-bar){flex-shrink:0}
-#shard-display{
-  display:flex;align-items:center;gap:7px;
-  /* IMAGE SLOT: assets/ui/shard_pill.png — carved dark metal pill */
-  background:var(--ui-shard-pill,rgba(124,58,237,.1));
-  border:0.5px solid var(--border);
-  border-radius:20px;padding:6px 13px;cursor:pointer;transition:all .2s;
+/* Soul Shards: a floating corner piece, shown only on Summon and in the Walker chamber (no header since 2026-12-02). */
+#shard-float{
+  position:fixed;top:14px;left:14px;z-index:45;
+  display:none;align-items:center;gap:7px;
+  background:rgba(8,2,20,.55);
+  border:0.5px solid rgba(192,132,252,.22);
+  border-radius:20px;padding:5px 12px;cursor:pointer;transition:all .2s;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
 }
-#shard-display:hover{background:rgba(124,58,237,.2);border-color:rgba(192,132,252,.4)}
+body[data-screen="summon"] #shard-float,body[data-screen="riftwalk"] #shard-float{display:flex}
+body[data-screen="riftwalk"] #shard-float{left:auto;right:84px}
+#shard-float:hover{background:rgba(124,58,237,.2);border-color:rgba(192,132,252,.4)}
 .shard-gem{color:var(--purple);font-size:1rem}
 #shard-count{font-family:var(--serif);font-weight:600;font-size:.9rem;color:var(--purple)}
 .shard-add{font-size:.5rem;color:var(--muted);display:block;text-align:center;margin-top:1px}
-#player-level{
-  font-family:var(--serif);font-size:.7rem;letter-spacing:.1em;
-  color:var(--gold);
-  /* IMAGE SLOT: assets/ui/level_pill.png — carved gold metal pill */
-  background:var(--ui-level-pill,rgba(251,191,36,.08));
-  border:0.5px solid rgba(251,191,36,.3);border-radius:12px;padding:5px 10px;
-}
 
 /* ── CONTENT AREA ── */
 #content{flex:1;overflow:hidden;position:relative}
@@ -464,16 +447,17 @@ body.hide-topbar #topbar{ display:none; }
 
 
 /* ══════════════════════════════════════
-   ROTATE LOCK — block landscape on phones
+   ROTATE LOCK — phones play in landscape (Rob, 2026-12-02)
    Browser tabs can't actually lock orientation;
    this shows a "rotate device" prompt instead.
-   Phones held sideways are 500px tall or less;
-   tablets (600px+) play in landscape.
+   Phones held upright are 500px wide or less;
+   tablets (600px+) play in either orientation.
+   The app is locked to landscape by the OS.
 ══════════════════════════════════════ */
 #rotate-lock {
   display: none;
 }
-@media (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 500px) and (orientation: portrait) {
   html:not(.app-shell) #rotate-lock {
     display: flex !important;
     position: fixed;
@@ -791,7 +775,7 @@ body.hide-topbar #topbar{ display:none; }
    player has a visible thematic way to return to the sanctum. */
 .sanctum-back-btn{
   position:fixed;
-  top:72px;right:14px;
+  top:14px;right:14px;
   width:56px;height:140px;
   background-image:url('assets/ui/rift_sanctum.png');
   background-size:contain;background-position:center;background-repeat:no-repeat;
@@ -830,7 +814,7 @@ body.hide-topbar #topbar{ display:none; }
    view where "previous" = the void hall. */
 .realms-back-btn{
   position:fixed;
-  top:72px;left:14px;
+  top:14px;left:14px;
   width:70px;height:70px;
   background-image:url('assets/ui/rift_realms.png');
   background-size:contain;background-position:center;background-repeat:no-repeat;
@@ -859,7 +843,7 @@ body.hide-topbar #topbar{ display:none; }
 }
 .realms-back-btn:hover::after{opacity:1}
 .realm-stage-header{
-  text-align:center;padding-top:70px;padding-bottom:24px;
+  text-align:center;padding-top:16px;padding-bottom:24px;
 }
 .realm-stage-eyebrow{
   font-family:var(--serif);font-size:.6rem;letter-spacing:.32em;
@@ -2230,15 +2214,6 @@ body.hide-topbar #topbar{ display:none; }
    detail screen, seals, unchaining, echoes, test panel
    ═══════════════════════════════════════════ */
 
-/* topbar logo image */
-.topbar-left{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.topbar-logo{
-  height:48px;width:auto;max-width:200px;object-fit:contain;
-  filter:drop-shadow(0 0 12px rgba(251,191,36,.30)) drop-shadow(0 0 22px rgba(192,132,252,.25));
-  flex-shrink:0;
-}
-/* Hide text wordmark when logo image is loading/loaded — it shows only as fallback if the image fails. */
-.topbar-left > div{display:none}
 
 /* fixed corner watermark */
 .inf-watermark{
@@ -2251,31 +2226,6 @@ body.hide-topbar #topbar{ display:none; }
 .inf-watermark img{width:100%;height:100%;object-fit:contain}
 @keyframes wmBreathe{0%,100%{opacity:.14}50%{opacity:.32}}
 
-/* echoes pill row in topbar-right */
-/* The strip takes only the space left over and scrolls sideways (swipe on touch) when the pills do not fit;
-   fitEchoes() hides the labels when space is tight and fades whichever edge has more pills behind it. */
-#echoes-bar{display:flex;gap:6px;min-width:0;flex:0 1 auto;overflow-x:auto;overflow-y:hidden;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
-#echoes-bar::-webkit-scrollbar{display:none}
-#echoes-bar.compact .echoes-pill .label{display:none}
-#echoes-bar.compact .echoes-pill{padding:3px 7px}
-#echoes-bar.fade-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 18px),transparent)}
-#echoes-bar.fade-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 18px),transparent)}
-#echoes-bar.fade-l.fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
-.echoes-pill{
-  display:flex;align-items:center;gap:5px;flex-shrink:0;white-space:nowrap;
-  background:rgba(124,58,237,.08);
-  border:0.5px solid var(--border);
-  border-radius:14px;padding:4px 9px;
-  font-family:var(--serif);font-size:.6rem;letter-spacing:.1em;
-}
-.echoes-pill .ed{width:5px;height:5px;border-radius:50%;box-shadow:0 0 8px currentColor}
-.echoes-pill .ed{background:currentColor}
-.echoes-pill b{color:var(--text);font-weight:600}
-@media (max-width:480px){
-  .echoes-pill{padding:3px 7px;font-size:.55rem}
-  .echoes-pill .label{display:none}
-}
 
 /* ── DETAIL OVERLAY ── */
 #detail-overlay{
@@ -2818,44 +2768,46 @@ input[type="text"], input[type="search"], input[type="email"], input[type="numbe
   .char-circle.binding .char-circle-flash{ animation:none; opacity:0; }
 }
 
-/* MINI PLAYER BAR — sits just above the bottom nav; always visible after splash. */
+/* MUSIC RUNE (Rob, 2026-12-04: the pill player "kinda kills the immersion"). A small glowing rune in the
+   bottom-left corner that pulses while music plays. Tapping it reveals the track name (opens the playlist),
+   play/pause and next; they fade away after ~4s idle. A new track's name surfaces beside the rune for ~3s. */
 .music-player{
-  position:fixed;left:50%;
-  bottom:78px; /* sits above bottom-nav (~70px tall) */
-  transform:translateX(-50%);
+  position:fixed;left:16px;bottom:16px;z-index:40;
   display:flex;align-items:center;gap:10px;
-  padding:7px 12px 7px 14px;
-  background:rgba(8,2,20,0.82);
-  border:1px solid rgba(192,132,252,0.28);
-  border-radius:24px;
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   font-family:var(--serif);
-  z-index:40;
-  box-shadow:0 6px 24px -8px rgba(0,0,0,0.85);
-  max-width:88vw;
-  opacity:0;pointer-events:none;
-  transition:opacity .35s ease;
+  opacity:0;pointer-events:none;transition:opacity .35s ease;
 }
-.music-player.show{opacity:1;pointer-events:auto}
-.music-player-info{
-  display:flex;align-items:center;gap:8px;
-  cursor:pointer;flex:1;min-width:0;
-  padding:2px 4px;
-}
-.music-player-icon{
-  width:8px;height:8px;border-radius:50%;
-  background:var(--gold);
-  box-shadow:0 0 8px rgba(251,191,36,0.7);
-  flex:0 0 auto;
+.music-player.show{opacity:1}
+.music-player.show .music-rune{pointer-events:auto}
+.music-rune{
+  width:40px;height:40px;padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:radial-gradient(circle, rgba(251,191,36,0.10) 0%, rgba(8,2,20,0) 70%);
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  color:var(--gold);
+  filter:drop-shadow(0 0 6px rgba(251,191,36,0.55));
   animation:music-pulse 2.4s ease-in-out infinite;
+  transition:color .3s ease, filter .3s ease;
 }
-.music-player.paused .music-player-icon{
-  animation:none;background:var(--muted);box-shadow:none;
+.music-rune svg{width:30px;height:30px;display:block}
+.music-player.paused .music-rune{
+  animation:none;opacity:.45;color:var(--muted);filter:none;
 }
 @keyframes music-pulse{
   0%,100%{opacity:.55;transform:scale(1)}
-  50%{opacity:1;transform:scale(1.18)}
+  50%{opacity:1;transform:scale(1.12)}
 }
+.music-controls{
+  display:flex;align-items:center;gap:4px;
+  padding:4px 8px 4px 12px;
+  background:rgba(8,2,20,0.55);
+  border:1px solid rgba(192,132,252,0.22);
+  border-radius:20px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;transform:translateX(-6px);pointer-events:none;
+  transition:opacity .4s ease, transform .4s ease;
+}
+.music-player.open .music-controls{opacity:1;transform:none;pointer-events:auto}
+.music-player-info{cursor:pointer;min-width:0;max-width:46vw;padding:2px 4px}
 .music-player-name{
   font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;
   color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -2869,6 +2821,24 @@ input[type="text"], input[type="search"], input[type="email"], input[type="numbe
   flex:0 0 auto;
 }
 .music-player-btn:hover{color:var(--gold);background:rgba(251,191,36,0.08)}
+/* Track name surfacing over the scene: no panel, just glowing text beside the rune. */
+.track-toast{
+  position:absolute;left:52px;top:50%;
+  white-space:nowrap;pointer-events:none;
+  font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;
+  color:rgba(251,231,180,0.92);
+  text-shadow:0 0 10px rgba(251,191,36,0.55), 0 1px 3px rgba(0,0,0,0.9);
+  opacity:0;transform:translate(-6px,-50%);
+  transition:opacity .6s ease, transform .6s ease;
+}
+.track-toast.show{opacity:1;transform:translate(0,-50%)}
+.music-player.open .track-toast{opacity:0}
+@media (prefers-reduced-motion: reduce){ .music-rune{animation:none;opacity:.9} }
+@media (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+  .music-player{left:10px;bottom:10px}
+  .music-rune{width:34px;height:34px} .music-rune svg{width:26px;height:26px}
+  .track-toast{left:44px}
+}
 
 /* PLAYLIST SHEET — slides up from below; lists all 20 tracks with lock states. */
 .playlist-sheet{
@@ -2985,7 +2955,7 @@ input[type="text"], input[type="search"], input[type="email"], input[type="numbe
 #screen-battle{position:fixed;inset:0;overflow:hidden;background:#06000e}
 #screen-battle.bt-flash .realm-stage-vignette{background:radial-gradient(ellipse at center,rgba(192,132,252,.35),rgba(6,0,14,.6))}
 .bt-wrap{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;
-  padding:72px 16px max(12px,env(safe-area-inset-bottom));gap:8px} /* 72px clears the topbar, as the other sub-screens do */
+  padding:16px 16px max(12px,env(safe-area-inset-bottom));gap:8px}
 .bt-top{width:100%;max-width:900px;display:flex;align-items:center;gap:10px}
 .bt-title{flex:1;text-align:center;padding-right:76px}
 #bt-realm{font-family:var(--deco);font-size:1rem;text-shadow:0 0 10px rgba(0,0,0,.9)}
@@ -3038,9 +3008,9 @@ input[type="text"], input[type="search"], input[type="email"], input[type="numbe
 #bt-result-lines{font-family:var(--body);font-size:.95rem;color:var(--text);display:flex;flex-direction:column;gap:4px}
 .bt-result-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 /* ══════════════════════════════════════
-   PHONE LANDSCAPE — the app (landscape-only, Rob 2026-10-26)
-   Same size rule as the rotate prompt: in the browser these sizes are
-   covered by the prompt; the app (html.app-shell) plays them.
+   PHONE LANDSCAPE — the app and the browser (Rob 2026-10-26, 2026-12-02)
+   Phones are played sideways everywhere; in the browser an upright
+   phone gets the rotate prompt instead.
    Gate: tools/landscape_check.js. Kept last in the stylesheet so it
    wins over the base rules it adjusts.
 ══════════════════════════════════════ */
@@ -3062,7 +3032,7 @@ input[type="text"], input[type="search"], input[type="email"], input[type="numbe
   .detail-info{min-height:0;overflow-y:auto}
 
   /* Battle: party left, enemies right, log between; Walker bar and actions along the bottom. */
-  .bt-wrap{display:grid;padding:70px 12px max(6px,env(safe-area-inset-bottom));gap:4px 10px;
+  .bt-wrap{display:grid;padding:12px 12px max(6px,env(safe-area-inset-bottom));gap:4px 10px;
     grid-template-columns:minmax(0,1fr) minmax(90px,20%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;
     grid-template-areas:"top top top" "party log enemies" "party hint enemies" "walker walker walker" "actions actions actions";
     align-items:center;justify-items:center}
@@ -3084,7 +3054,28 @@ input[type="text"], input[type="search"], input[type="email"], input[type="numbe
   .char-circle{grid-row:span 3;width:120px;height:120px}
   .char-creation-title{font-size:1.3rem}
 }
-/* Short screens: the Walker's Identity/Aesthetics rail would reach the return button (top 72px + 140px), so it
+/* Immersion on phones held sideways (Rob, 2026-12-02): the art stays the scene, the interface sits lighter on it. */
+@media (max-width: 1024px) and (max-height: 500px) and (orientation: landscape) {
+  /* Summon: a smaller instruction plate. */
+  .summon-hud{top:10px;gap:4px}
+  .summon-hud-active{padding:5px 14px 6px}
+  .hud-active-label{font-size:10px;letter-spacing:3px}
+  .hud-active-count{font-size:16px;margin-top:2px}
+  .summon-hud-hint{font-size:9.5px;padding:3px 14px;max-width:none;white-space:nowrap}
+  .scroll-2d{width:72px;height:72px}
+  .scroll-2d-count{font-size:12px;margin-top:2px}
+  /* Garrison: the room shows through, in a narrower column. */
+  #screen-garrison::before{background:rgba(6,0,14,.32)}
+  .garrison-inner{max-width:560px;padding:12px 16px 24px}
+  .garrison-summary{background:rgba(6,0,14,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .gslot{background:rgba(6,0,14,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .gslot::before{background:rgba(6,0,14,.15)}
+  /* Walker: Identity and Aesthetics at the share of the screen they take on desktop. */
+  .wfab{width:58px !important;height:72px !important;padding:4px 4px 0}
+  .wfab-art{width:46px;height:40px;margin-top:2px}
+  .wfab-label{font-size:.4rem;letter-spacing:.16em;padding:2px 0 5px}
+}
+/* Short screens: the Walker's Identity/Aesthetics rail would reach the return button (top 14px + 140px), so it
    steps left into the lane beside it. Taller screens keep the rail at the edge. */
 @media (max-height: 540px) {
   .wfab-rail{right:84px}
@@ -3099,7 +3090,7 @@ input[type="text"], input[type="search"], input[type="email"], input[type="numbe
 <div id="rotate-lock">
   <div class="rotate-icon">⟲</div>
   <div class="rotate-msg">The Sanctum awaits</div>
-  <div class="rotate-sub">Rotate your device to portrait</div>
+  <div class="rotate-sub">Rotate your device to landscape</div>
 </div>
 
 
@@ -3120,26 +3111,13 @@ input[type="text"], input[type="search"], input[type="email"], input[type="numbe
 
 <!-- ── SHELL ── -->
 <div id="shell">
-  <!-- TOP BAR -->
-  <div id="topbar">
-    <div class="topbar-left" onclick="switchScreen('hub')" style="cursor:pointer">
-      <img class="topbar-logo" src="assets/ui/infernum_logo.png" alt="INFERNUM" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block'">
-      <div>
-        <div class="logo-mark">INF<span>E</span>RNUM</div>
-        <span class="logo-sub">ABYSSAL SANCTUM</span>
-      </div>
-    </div>
-    <div class="topbar-right">
-      <div id="echoes-bar">
-      </div>
-      <div id="shard-display" onclick="addDemoShards()">
-        <span class="shard-gem">◆</span>
-        <div>
-          <div id="shard-count">1,200</div>
-          <span class="shard-add">+ Add Demo</span>
-        </div>
-      </div>
-      <div id="player-level">LVL 1</div>
+  <!-- No header (Rob, 2026-12-02: "I want the header gone altogether it kills the immersiveness").
+       Soul Shards float in a corner only where they are spent: Summon and the Walker chamber. -->
+  <div id="shard-float" onclick="addDemoShards()">
+    <span class="shard-gem">◆</span>
+    <div>
+      <div id="shard-count">1,200</div>
+      <span class="shard-add">+ Add Demo</span>
     </div>
   </div>
 
@@ -3536,14 +3514,23 @@ input[type="text"], input[type="search"], input[type="email"], input[type="numbe
   </div>
 </div>
 
-<!-- MINI PLAYER BAR — sits above bottom nav; click track name to open playlist -->
+<!-- MUSIC RUNE — tap to reveal track name (opens playlist), play/pause, next; fades after ~4s -->
 <div id="music-player" class="music-player">
-  <div class="music-player-info" onclick="openPlaylist()">
-    <div class="music-player-icon"></div>
-    <div class="music-player-name" id="music-player-name">Infernum</div>
+  <button class="music-rune" id="music-rune" onclick="toggleMusicControls()" aria-label="Music controls">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="16" cy="16" r="13.5" opacity=".55"/>
+      <path d="M16 5.5 L25 21.5 L7 21.5 Z" opacity=".8"/>
+      <path d="M16 10 V24 M12 14 L16 10 L20 14"/>
+    </svg>
+  </button>
+  <div class="music-controls" id="music-controls">
+    <div class="music-player-info" onclick="openPlaylist()">
+      <div class="music-player-name" id="music-player-name">Infernum</div>
+    </div>
+    <button class="music-player-btn" id="music-player-toggle" onclick="toggleMusic()" aria-label="Play/Pause">⏸</button>
+    <button class="music-player-btn" onclick="nextMusicTrack()" aria-label="Next track">⏭</button>
   </div>
-  <button class="music-player-btn" id="music-player-toggle" onclick="toggleMusic()" aria-label="Play/Pause">⏸</button>
-  <button class="music-player-btn" onclick="nextMusicTrack()" aria-label="Next track">⏭</button>
+  <div class="track-toast" id="track-toast" aria-live="polite"></div>
 </div>
 
 <!-- PLAYLIST SHEET — slides up; lists all tracks with unlock state -->
@@ -4679,7 +4666,7 @@ function switchScreen(name, btnEl){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
-  document.body.classList.toggle('hide-topbar', name==='riftwalk');
+  document.body.dataset.screen=name;
   if(btnEl) btnEl.classList.add('active');
   else{
     const navBtn=document.querySelector(`.nav-btn[data-screen="${name}"]`);
@@ -4898,6 +4885,9 @@ function showSummonResultText(label, name, color){
   el._fadeTimer=setTimeout(()=>el.classList.remove('show'),3500);
 }
 
+// Phones held sideways: the summon camera tilts down to show the whole pentagram (summonLookY), so the painted circle
+// sits higher on screen there and the scroll arc follows it.
+const SUMMON_PHONE_MQ=matchMedia('(max-width:1024px) and (max-height:500px) and (orientation:landscape)');
 function render2DScrolls(){
   const overlay=document.getElementById('summon-2d-scrolls');
   if(!overlay) return;
@@ -4908,7 +4898,8 @@ function render2DScrolls(){
 
   // Arc above the painted pentagram (pentagram at ~50%, 68% of canvas).
   // Range 200°→340° gives a clean upper arc that doesn't overlap the pentagram.
-  const cx=50, cy=68, rx=30, ry=32;
+  const phone=SUMMON_PHONE_MQ.matches;
+  const cx=50, cy=phone?61:68, rx=30, ry=phone?29:32;
   const a0=200*Math.PI/180, a1=340*Math.PI/180;
 
   owned.forEach((scroll,i)=>{
@@ -5182,12 +5173,16 @@ function renderRealms(){
       </a>`;
   }).join('');
 }
+// Summon: a phone held sideways sees a thin, wide slice of the backdrop, which cut the painted pentagram off at the
+// bottom. There the camera tilts further down so the whole circle is in view. Tilting turns the view without moving the
+// eye, so the 3D scrolls and the pentagram's hit area stay lined up with the painting.
+const SUMMON_PHONE_LOOK_Y=0.0;
+function summonLookY(){return SUMMON_PHONE_MQ.matches?SUMMON_PHONE_LOOK_Y:0.4;}
 // Portals stay whole on every window shape. Positions are percentages that line up with the backdrop art, but sizes
 // follow the window's width, so on wide or short windows a rift ran under the header or off the bottom. After layout,
-// each rift on the Sanctum or Realms Hall that would not fit inside the play area (below the header, inside the screen
-// edges, with room for its glow and float) is moved inward, and shrunk only if it is still too big or crowds a
-// neighbour; it never grows. The Realms Hall's rift field starts below
-// the header. Runs on every switch to those screens and on every resize. Gate: tools/layout_check.js.
+// each rift on the Sanctum or Realms Hall that would not fit inside the play area (inside the screen edges, with room
+// for its glow and float) is moved inward, and shrunk only if it is still too big or crowds a neighbour; it never
+// grows. Runs on every switch to those screens and on every resize. Gate: tools/layout_check.js.
 // The art inside each rift image: the box its opaque pixels fill, as fractions of the image, measured once per image
 // from its transparency (the rift PNGs are cut-outs, so the art fills its box unevenly). Null until the image loads.
 const _riftArt={};
@@ -5213,8 +5208,7 @@ function fitRifts(name){
   if(!scr||!scr.classList.contains('active'))return;
   const GLOW=24,GAP=10; // the glow's bright core reaches about 20 px past the art, plus the 5 px float; room between rifts
   const box=scr.getBoundingClientRect();
-  const tb=document.getElementById('topbar');
-  const top=Math.max(box.top,tb&&getComputedStyle(tb).display!=='none'?tb.getBoundingClientRect().bottom:0);
+  const top=box.top;
   if(name==='realms'){const f=document.getElementById('realms-rifts');if(f)f.style.top=Math.max(0,top-box.top)+'px';}
   // Each rift's art outline, in px from its centre at full size (the whole box until its image has been measured).
   const rs=[...scr.querySelectorAll('.rift')].map(r=>{
@@ -5474,7 +5468,6 @@ function renderScrollInfo(){
 // UI UPDATE
 // ═══════════════════════════════════════════
 function updateUI(){
-  if(window.INF&&INF.renderEchoes)INF.renderEchoes();
   const scroll=getActiveScroll();
   const cost1=getCost(1),cost10=getCost(10);
   document.getElementById('shard-count').textContent=S.shards.toLocaleString();
@@ -5739,28 +5732,7 @@ window.INF=(function(){
       S.echoesAccum[t]=(S.echoesAccum[t]||0)+perHour[t]/3600; // per-second contribution from per-hour rate
       if(S.echoesAccum[t]>=1){const n=Math.floor(S.echoesAccum[t]);S.echoes[t]=(S.echoes[t]||0)+n;S.echoesAccum[t]-=n;dirty=true;}
     }
-    if(dirty){save();renderEchoes();if(openName)renderDetail();}
-  }
-
-  // Top-bar strip: one pill per tier the player owns a demon of.
-  function renderEchoes(){
-    const bar=document.getElementById('echoes-bar');if(!bar)return;
-    const owned=new Set(ALL_DEMONS.filter(d=>getCount(d.name)>0).map(d=>d.tier.id));
-    bar.innerHTML=TIERS.filter(t=>owned.has(t.id)).map(t=>
-      `<div class="echoes-pill" data-tier="${t.id}" style="color:${t.color}" title="${t.name} Echoes"><span class="ed"></span><span class="label">${t.name.toUpperCase()}</span><b>${(S.echoes&&S.echoes[t.id])||0}</b></div>`).join('');
-    fitEchoes();
-  }
-  function fitEchoes(){
-    const bar=document.getElementById('echoes-bar');if(!bar)return;
-    bar.classList.remove('compact');
-    if(bar.scrollWidth>bar.clientWidth+1)bar.classList.add('compact');
-    fadeEchoes();
-  }
-  function fadeEchoes(){
-    const bar=document.getElementById('echoes-bar');if(!bar)return;
-    const max=bar.scrollWidth-bar.clientWidth;
-    bar.classList.toggle('fade-l',max>1&&bar.scrollLeft>1);
-    bar.classList.toggle('fade-r',max>1&&bar.scrollLeft<max-1);
+    if(dirty){save();if(openName)renderDetail();}
   }
 
   // ── SIGIL SVG (hexagram-in-circle, ties to seal-of-six theme) ──
@@ -5958,7 +5930,6 @@ window.INF=(function(){
     if(slot){slot.classList.add('upgrading');setTimeout(()=>slot.classList.remove('upgrading'),900);}
     renderDetail();
     if(typeof renderCodex==='function')renderCodex();
-    renderEchoes();
     if(upg.kind==='seal'){
       requestAnimationFrame(()=>{
         const pip=document.querySelector(`.seal-pip[data-pip="${upg.targetSeal}"]`);
@@ -5976,8 +5947,6 @@ window.INF=(function(){
       if(e.target.id==='detail-overlay')closeDetail();
     });
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openName)closeDetail();});
-    window.addEventListener('resize',fitEchoes);
-    const bar=document.getElementById('echoes-bar');if(bar)bar.addEventListener('scroll',fadeEchoes,{passive:true});
   }
 
   // ── PUBLIC API ──
@@ -5985,7 +5954,7 @@ window.INF=(function(){
     migrate,getCount,getEntry,displayName,
     calcStats,nextUpgrade,canAfford,applyUpgrade,
     openDetail,closeDetail,
-    tickEchoes,renderEchoes,
+    tickEchoes,
     wire,
     SOULBOUND_NAMES,ECHO_FACTOR,
   };
@@ -6888,6 +6857,7 @@ function playTrack(trackId){
   [_activeAudio,_inactiveAudio]=[_inactiveAudio,_activeAudio];
   updateMusicPlayerUI();
   renderPlaylist();
+  showTrackToast(track.name);
 }
 
 function nextMusicTrack(){
@@ -6928,6 +6898,7 @@ function startMusic(){
   save();
   updateMusicPlayerUI();
   document.getElementById('music-player').classList.add('show');
+  showTrackToast(track.name);
 }
 
 let _splashPhase='gate';
@@ -7388,6 +7359,30 @@ function closePlaylist(){
   document.getElementById('playlist-sheet').classList.remove('open');
 }
 
+// Music rune: controls reveal on tap and fade after ~4s without interaction.
+let _musicCtlTimer=0, _trackToastTimer=0;
+function _armMusicControls(){
+  clearTimeout(_musicCtlTimer);
+  _musicCtlTimer=setTimeout(()=>{ const p=document.getElementById('music-player'); if(p) p.classList.remove('open'); }, 4000);
+}
+function toggleMusicControls(){
+  const p=document.getElementById('music-player'); if(!p) return;
+  const open=!p.classList.contains('open');
+  p.classList.toggle('open', open);
+  if(open) _armMusicControls(); else clearTimeout(_musicCtlTimer);
+}
+function showTrackToast(name){
+  const el=document.getElementById('track-toast'); if(!el || !name) return;
+  el.textContent=name;
+  el.classList.add('show');
+  clearTimeout(_trackToastTimer);
+  _trackToastTimer=setTimeout(()=>el.classList.remove('show'), 3000);
+}
+(function(){
+  const c=document.getElementById('music-controls');
+  if(c) ['pointerdown','pointermove','focusin'].forEach(ev=>c.addEventListener(ev,()=>{ if(c.parentNode.classList.contains('open')) _armMusicControls(); }));
+})();
+
 function renderPlaylist(){
   const root=document.getElementById('playlist-tracks');
   if(!root) return;
@@ -7431,7 +7426,6 @@ function showSplash(){
   deliverReports();   // flush any reports queued from a previous offline session
   INF.migrate();
   INF.wire();
-  INF.renderEchoes();
   showSplash();
   updateMusicPlayerUI();
   document.getElementById('btn-again').onclick=()=>{closeOverlay();const cost=lastCount===1?getCost(1):getCost(10);if(S.shards>=(cost||0))setTimeout(()=>doPull(lastCount),80);};
@@ -7526,7 +7520,7 @@ window.SummonScene = (function(){
     // ── Camera ──
     camera = new THREE.PerspectiveCamera(42, w/h, 0.1, 200);
     camera.position.set(0, 1.5, 5);     // standing height
-    camera.lookAt(0, 0.4, -1);          // slight downward bias toward painted pentagram
+    camera.lookAt(0, summonLookY(), -1); // slight downward bias toward painted pentagram
 
     // ── Renderer with cinematic tone mapping ──
     renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile });
@@ -8120,7 +8114,7 @@ window.SummonScene = (function(){
     const targetY = 1.5 + mouseY * 0.18 + Math.cos(t * 0.4) * 0.07;  // first-person eye-level
     camera.position.x += (targetX - camera.position.x) * 0.04;
     camera.position.y += (targetY - camera.position.y) * 0.04;
-    camera.lookAt(0, 0.4, -1);
+    camera.lookAt(0, summonLookY(), -1);
 
     renderer.render(scene, camera);
   }
